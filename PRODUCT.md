@@ -2,6 +2,12 @@
 
 > Source of truth for product scope. If code, tickets or AI suggestions conflict with this file, this file wins until it is formally changed by the team.
 
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
 ## 1. Problem context
 
 Northstar's procurement team does not have a reliable, shared view of its supplier contracts and when they expire. As a result, contracts expire or auto-renew without anyone noticing. Notice periods are missed, and procurement and business stakeholders find out about upcoming expiries too late to act.
@@ -35,6 +41,7 @@ View Contracts → Search / Filter → View Contract Details → View Expiry Sta
 10. **Long notice-period flag**: contracts whose notice period is **greater than 90 days** are visibly flagged, because a 90-day reminder is too late for them.
 11. **Alert audit trail**: every alert generated is recorded (contract, recipient, fallback used or not, timestamp, outcome).
 12. **Sample data**: the MVP runs on representative sample contract data, not real contracts.
+13. **Sign-in**: users sign in with seeded local accounts (JWT). There is no registration, password reset, SSO/external identity provider or role-based access: every signed-in user sees all contracts.
 
 Notifications go to an **email sandbox/mock only**. No real email is sent.
 
@@ -94,3 +101,37 @@ Anything not listed in §4 is out of scope by default. New ideas go to a backlog
 - Each generated alert creates an audit record: contract, recipient, whether the fallback was used, timestamp and delivery outcome.
 - Audit records are append-only through the application.
 - A contract's alert history is visible from its details.
+
+### Sign-in
+- A seeded user can sign in with a valid email and password; invalid credentials are rejected without revealing which part was wrong.
+- All contract views require a signed-in user.
+
+## 7. Positioning
+
+A read-only, shared expiry view in which status is always computed from the contract end date, plus a guaranteed single 90-day reminder per contract. The reminder catches up after missed runs, falls back to the shared mailbox when no Procurement Owner is assigned, and the view flags notice periods too long for a 90-day warning.
+
+It is deliberately not a contract lifecycle management (CLM) suite: no authoring, approval or renewal workflow.
+
+## 8. Operating Context
+
+- **Today:** there is no central register. Contracts sit scattered across mailboxes and shared drives, so expiries are noticed only if someone happens to remember.
+- **Procurement Users** check the workspace periodically to see what is expiring and who owns it, and act on the 90-day reminder.
+- **Business Owners** look up contracts relevant to them occasionally, to check status and expiry date without asking Procurement.
+- Use is internal, at office desks; reminders arrive by email (sandbox/mock in the MVP).
+
+## 9. Evidence on Hand
+
+- **Data:** fictional seed data only (`backend/app/db/seed.py`): 6 users, 6 suppliers, 10 contracts covering every expiry scenario, with dates relative to the day the seed runs. Emails use the reserved `.example` domain.
+- **Absent, must not be fabricated:** real contracts, suppliers or users; Northstar logo or brand assets; customer quotes, usage metrics or benchmarks.
+
+## 10. Product Principles
+
+1. **Computed, never typed.** Status, bucket and warnings derive from contract dates; nobody maintains them by hand.
+2. **One reminder, reliably.** Each contract gets exactly one 90-day alert, even after downtime, and always reaches someone.
+3. **Read-only by design.** The MVP shows and reminds; it does not create, edit or approve.
+4. **Honest about what happened.** The product never implies real email delivery, and every alert is auditable.
+5. **Scope stays small.** Anything outside §4 goes to the backlog, not into the MVP.
+
+## 11. Accessibility & Inclusion
+
+WCAG 2.1 AA for the web workspace, including full keyboard use and status never conveyed by colour alone (see [DESIGN.md](DESIGN.md) §7).

@@ -1,0 +1,70 @@
+/* Northstar Contracts: Tabbed Filing Drawer tokens. */
+:root {
+  /* Shell and ground */
+  --graphite: #2b3138;
+  --graphite-raised: #3a424b;
+  --on-graphite: #ffffff;
+  --on-graphite-muted: #c9ced4;
+  --ground: #fbfbfa;
+  --surface: #ffffff;
+  --surface-sunk: #eef0f2;
+  --surface-hover: #f5f6f7;
+  --surface-selected: #edf0f3;
+
+  /* Text */
+  --ink: #1f252b;
+  --muted: #5a616a;
+
+  /* Rules */
+  --rule: #c8ccd1;
+  --rule-soft: #e6e8eb;
+
+  /* Bucket tones: solid = tab swatch and row edge, tint = pill / panel ground, ink = text on tint */
+  --red-solid: #d0342c;
+  --red-tint: #fbe4e2;
+  --red-ink: #93190f;
+  --orange-solid: #e8872a;
+  --orange-tint: #fcecdc;
+  --orange-ink: #833f07;
+  --ochre-solid: #c9a227;
+  --ochre-tint: #f6efd2;
+  --ochre-ink: #5c4700;
+  --green-solid: #2f7d5b;
+  --green-tint: #e0f0e7;
+  --green-ink: #1b553b;
+  --slate-solid: #6b7280;
+  --slate-tint: #eceef0;
+  --slate-ink: #3b424b;
+
+  /* Type */
+  --font: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-md: 0.875rem; /* 14 */
+  --text-lg: 1.25rem; /* 20 */
+  --text-xl: 1.375rem; /* 22 */
+  --text-figure: 1.625rem; /* 26 */
+
+  /* Space (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius: 4px;
+  --radius-tab: 3px 3px 0 0;
+  --topbar-height: 52px;
+  --panel-width: 400px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tone-red { --tone-solid: var(--red-solid); --tone-tint: var(--red-tint); --tone-ink: var(--red-ink); }
+.tone-orange { --tone-solid: var(--orange-solid); --tone-tint: var(--orange-tint); --tone-ink: var(--orange-ink); }
+.tone-ochre { --tone-solid: var(--ochre-solid); --tone-tint: var(--ochre-tint); --tone-ink: var(--ochre-ink); }
+.tone-green { --tone-solid: var(--green-solid); --tone-tint: var(--green-tint); --tone-ink: var(--green-ink); }
+.tone-slate { --tone-solid: var(--slate-solid); --tone-tint: var(--slate-tint); --tone-ink: var(--slate-ink); }
+.tone-neutral { --tone-solid: var(--graphite); --tone-tint: var(--surface-sunk); --tone-ink: var(--ink); }

@@ -1,0 +1,631 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "title": "Design System: Northstar Contracts",
+  "extensions": {
+    "colorMeta": {
+      "graphite": {
+        "role": "primary",
+        "displayName": "Filing Graphite",
+        "canonical": "#2b3138",
+        "tonalRamp": [
+          "#232629",
+          "#3d434a",
+          "#56606c",
+          "#6d7c8e",
+          "#8f9aa6",
+          "#b1b7bf",
+          "#d2d5d9",
+          "#f1f2f3"
+        ]
+      },
+      "graphite-raised": {
+        "role": "primary",
+        "displayName": "Raised Graphite",
+        "canonical": "#3a424b",
+        "tonalRamp": [
+          "#232629",
+          "#3d434a",
+          "#56606b",
+          "#6e7d8e",
+          "#909aa6",
+          "#b1b8bf",
+          "#d2d5d8",
+          "#f1f2f3"
+        ]
+      },
+      "on-graphite": {
+        "role": "primary",
+        "displayName": "On Graphite",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "on-graphite-muted": {
+        "role": "primary",
+        "displayName": "On Graphite Muted",
+        "canonical": "#c9ced4",
+        "tonalRamp": [
+          "#242629",
+          "#3e4349",
+          "#57606a",
+          "#707c8c",
+          "#919aa5",
+          "#b2b7be",
+          "#d2d5d8",
+          "#f2f2f3"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "#fbfbfa",
+        "tonalRamp": [
+          "#292924",
+          "#49493e",
+          "#6a6a57",
+          "#8c8c70",
+          "#a5a591",
+          "#bebeb2",
+          "#d8d8d2",
+          "#f3f3f2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Drawer White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "surface-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Tab Grey",
+        "canonical": "#eef0f2",
+        "tonalRamp": [
+          "#232629",
+          "#3d434a",
+          "#55616c",
+          "#6d7e8e",
+          "#8f9ba7",
+          "#b1b8bf",
+          "#d2d5d9",
+          "#f1f2f3"
+        ]
+      },
+      "surface-hover": {
+        "role": "neutral",
+        "displayName": "Row Hover",
+        "canonical": "#f5f6f7",
+        "tonalRamp": [
+          "#242629",
+          "#3e4349",
+          "#57616a",
+          "#707e8c",
+          "#919ba5",
+          "#b2b8be",
+          "#d2d5d8",
+          "#f2f2f3"
+        ]
+      },
+      "surface-selected": {
+        "role": "neutral",
+        "displayName": "Row Selected",
+        "canonical": "#edf0f3",
+        "tonalRamp": [
+          "#22262b",
+          "#39434d",
+          "#506171",
+          "#657e97",
+          "#899bac",
+          "#adb8c3",
+          "#d0d5da",
+          "#f1f2f4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f252b",
+        "tonalRamp": [
+          "#22262a",
+          "#3b434b",
+          "#53616e",
+          "#697e92",
+          "#8c9ba9",
+          "#afb8c1",
+          "#d1d5d9",
+          "#f1f2f3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5a616a",
+        "tonalRamp": [
+          "#242628",
+          "#3f4347",
+          "#5a6067",
+          "#737c88",
+          "#949aa2",
+          "#b4b7bc",
+          "#d3d5d7",
+          "#f2f2f3"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#c8ccd1",
+        "tonalRamp": [
+          "#242628",
+          "#3f4348",
+          "#596068",
+          "#737c89",
+          "#939aa3",
+          "#b3b7bd",
+          "#d3d5d7",
+          "#f2f2f3"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Rule",
+        "canonical": "#e6e8eb",
+        "tonalRamp": [
+          "#242629",
+          "#3e4249",
+          "#575f6a",
+          "#707b8c",
+          "#9199a5",
+          "#b2b7be",
+          "#d2d5d8",
+          "#f2f2f3"
+        ]
+      },
+      "red-solid": {
+        "role": "secondary",
+        "displayName": "Index Red Solid",
+        "canonical": "#d0342c",
+        "tonalRamp": [
+          "#361817",
+          "#642623",
+          "#972f2a",
+          "#cf342d",
+          "#d46761",
+          "#db9895",
+          "#e6c6c4",
+          "#f6eeee"
+        ]
+      },
+      "red-tint": {
+        "role": "secondary",
+        "displayName": "Index Red Tint",
+        "canonical": "#fbe4e2",
+        "tonalRamp": [
+          "#381714",
+          "#69241e",
+          "#a02b21",
+          "#dc2e1f",
+          "#de6358",
+          "#e1968f",
+          "#e9c4c1",
+          "#f7eeed"
+        ]
+      },
+      "red-ink": {
+        "role": "secondary",
+        "displayName": "Index Red Ink",
+        "canonical": "#93190f",
+        "tonalRamp": [
+          "#391613",
+          "#6c211b",
+          "#a5271c",
+          "#e32718",
+          "#e35e53",
+          "#e4938c",
+          "#ebc3c0",
+          "#f7eeed"
+        ]
+      },
+      "orange-solid": {
+        "role": "secondary",
+        "displayName": "Index Orange Solid",
+        "canonical": "#e8872a",
+        "tonalRamp": [
+          "#392613",
+          "#6c431b",
+          "#a45f1d",
+          "#e27c19",
+          "#e29954",
+          "#e3b78d",
+          "#ead5c0",
+          "#f7f2ed"
+        ]
+      },
+      "orange-tint": {
+        "role": "secondary",
+        "displayName": "Index Orange Tint",
+        "canonical": "#fcecdc",
+        "tonalRamp": [
+          "#3a2612",
+          "#6d4319",
+          "#a7611a",
+          "#e77e15",
+          "#e59b50",
+          "#e5b88b",
+          "#ebd5bf",
+          "#f8f2ed"
+        ]
+      },
+      "orange-ink": {
+        "role": "secondary",
+        "displayName": "Index Orange Ink",
+        "canonical": "#833f07",
+        "tonalRamp": [
+          "#3b2411",
+          "#703f17",
+          "#ac5915",
+          "#ee730e",
+          "#ea934b",
+          "#e8b388",
+          "#edd3bd",
+          "#f8f2ec"
+        ]
+      },
+      "ochre-solid": {
+        "role": "secondary",
+        "displayName": "Index Ochre Solid",
+        "canonical": "#c9a227",
+        "tonalRamp": [
+          "#362e16",
+          "#655522",
+          "#997e28",
+          "#d2a92a",
+          "#d6ba5f",
+          "#dccb94",
+          "#e7dec3",
+          "#f7f5ee"
+        ]
+      },
+      "ochre-tint": {
+        "role": "secondary",
+        "displayName": "Index Ochre Tint",
+        "canonical": "#f6efd2",
+        "tonalRamp": [
+          "#363017",
+          "#655822",
+          "#988329",
+          "#d1b02b",
+          "#d6bf60",
+          "#dcce94",
+          "#e7e0c3",
+          "#f7f5ee"
+        ]
+      },
+      "ochre-ink": {
+        "role": "secondary",
+        "displayName": "Index Ochre Ink",
+        "canonical": "#5c4700",
+        "tonalRamp": [
+          "#3e330f",
+          "#755f11",
+          "#b48e0d",
+          "#fac101",
+          "#f3cb42",
+          "#eed582",
+          "#f0e3bb",
+          "#f9f6ec"
+        ]
+      },
+      "green-solid": {
+        "role": "secondary",
+        "displayName": "Index Green Solid",
+        "canonical": "#2f7d5b",
+        "tonalRamp": [
+          "#1c3128",
+          "#2d5a46",
+          "#3b8665",
+          "#45b685",
+          "#73c3a0",
+          "#a0d0bb",
+          "#c9e1d7",
+          "#eff5f3"
+        ]
+      },
+      "green-tint": {
+        "role": "secondary",
+        "displayName": "Index Green Tint",
+        "canonical": "#e0f0e7",
+        "tonalRamp": [
+          "#1e2e25",
+          "#325541",
+          "#437e5d",
+          "#52a978",
+          "#7cba97",
+          "#a5cbb6",
+          "#ccded4",
+          "#f0f4f2"
+        ]
+      },
+      "green-ink": {
+        "role": "secondary",
+        "displayName": "Index Green Ink",
+        "canonical": "#1b553b",
+        "tonalRamp": [
+          "#1a3228",
+          "#2a5d46",
+          "#358c65",
+          "#3dbe84",
+          "#6dc9a0",
+          "#9cd4bb",
+          "#c7e3d7",
+          "#eff6f3"
+        ]
+      },
+      "slate-solid": {
+        "role": "secondary",
+        "displayName": "Index Slate Solid",
+        "canonical": "#6b7280",
+        "tonalRamp": [
+          "#242628",
+          "#3f4248",
+          "#595e68",
+          "#737a89",
+          "#9398a3",
+          "#b3b6bd",
+          "#d3d4d7",
+          "#f2f2f3"
+        ]
+      },
+      "slate-tint": {
+        "role": "secondary",
+        "displayName": "Index Slate Tint",
+        "canonical": "#eceef0",
+        "tonalRamp": [
+          "#232629",
+          "#3e4349",
+          "#57616a",
+          "#6f7e8c",
+          "#909ba5",
+          "#b2b8be",
+          "#d2d5d8",
+          "#f1f2f3"
+        ]
+      },
+      "slate-ink": {
+        "role": "secondary",
+        "displayName": "Index Slate Ink",
+        "canonical": "#3b424b",
+        "tonalRamp": [
+          "#232629",
+          "#3d4349",
+          "#575f6b",
+          "#6f7c8d",
+          "#909aa5",
+          "#b2b7be",
+          "#d2d5d8",
+          "#f1f2f3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Days-remaining figure in the expiry block."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Contract title in the side panel; panel state headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text, inputs, table cells; tabular figures."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Buttons and tabs (600), result count, pager, panel facts, callouts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column headers, field labels, pills, attention lines."
+      },
+      "section-label": {
+        "displayName": "Section Label",
+        "purpose": "Uppercase muted panel section headings with a rule beneath."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-panel",
+        "value": "-8px 0 28px rgba(31, 37, 43, 0.18)",
+        "purpose": "Side panel only when it floats over the list at 1024px and below."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Panel entrance easing."
+      },
+      {
+        "name": "panel-in",
+        "value": "220ms ease-out; from opacity 0 and translateX(16px)",
+        "purpose": "Side panel slide-in; removed under reduced motion."
+      },
+      {
+        "name": "table-busy",
+        "value": "opacity 0.55 over 120ms",
+        "purpose": "Table body while reloading; transition removed under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-wrap",
+        "value": "1280px"
+      },
+      {
+        "name": "tabs-stack",
+        "value": "1180px"
+      },
+      {
+        "name": "panel-overlay",
+        "value": "1024px"
+      },
+      {
+        "name": "phone",
+        "value": "767px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Secondary actions such as retry and clear filters.",
+      "html": "<button class=\"ds-btn\">Clear filters</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:34px;padding:0 var(--space-3,12px);border:1px solid var(--rule,#c8ccd1);border-radius:var(--radius,4px);background:var(--surface,#fff);color:var(--ink,#1f252b);font:600 0.8125rem/1 'Public Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}.ds-btn:hover{background:var(--surface-hover,#f5f6f7)}.ds-btn:focus-visible{outline:2px solid var(--graphite,#2b3138);outline-offset:2px}.ds-btn:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one graphite primary action (sign in).",
+      "html": "<button class=\"ds-btn-primary\">Sign in</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 var(--space-3,12px);border:1px solid var(--graphite,#2b3138);border-radius:var(--radius,4px);background:var(--graphite,#2b3138);color:var(--on-graphite,#fff);font:600 0.8125rem/1 'Public Sans',system-ui,sans-serif;cursor:pointer}.ds-btn-primary:hover{background:var(--graphite-raised,#3a424b)}.ds-btn-primary:focus-visible{outline:2px solid var(--graphite,#2b3138);outline-offset:2px}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled search input with an authored leading icon.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Search</span><span class=\"ds-input-wrap\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"4.5\"/><path d=\"m10.5 10.5 3.5 3.5\"/></svg><input class=\"ds-input\" type=\"search\" placeholder=\"Contract ID or supplier\"></span></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:4px;max-width:340px;font-family:'Public Sans',system-ui,sans-serif}.ds-field-label{font-size:.75rem;font-weight:600;color:var(--muted,#5a616a)}.ds-input-wrap{position:relative;display:flex}.ds-input-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted,#5a616a);pointer-events:none}.ds-input{width:100%;height:36px;padding:0 12px 0 32px;border:1px solid var(--rule,#c8ccd1);border-radius:var(--radius,4px);background:var(--surface,#fff);color:var(--ink,#1f252b);font:400 .875rem 'Public Sans',system-ui,sans-serif}.ds-input::placeholder{color:var(--muted,#5a616a)}.ds-input:focus-visible{outline:2px solid var(--graphite,#2b3138);outline-offset:2px}.ds-input[aria-invalid=true]{border-color:var(--red-solid,#d0342c)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Graphite app bar: product name, Sample data badge, user and on-dark Sign out.",
+      "html": "<header class=\"ds-topbar\"><span class=\"ds-topbar-name\">Northstar Contracts</span><span class=\"ds-topbar-sample\">Sample data</span><span class=\"ds-topbar-user\">Procurement user<button class=\"ds-btn-dark\">Sign out</button></span></header>",
+      "css": ".ds-topbar{height:52px;display:flex;align-items:center;gap:16px;padding:0 24px;background:var(--graphite,#2b3138);color:var(--on-graphite,#fff);font-family:'Public Sans',system-ui,sans-serif}.ds-topbar-name{font-size:1rem;font-weight:700;letter-spacing:.01em;white-space:nowrap}.ds-topbar-sample{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;background:var(--on-graphite,#fff);color:var(--graphite,#2b3138);border-radius:2px;white-space:nowrap}.ds-topbar-user{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:.8125rem}.ds-btn-dark{height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.35);border-radius:4px;background:transparent;color:var(--on-graphite,#fff);font:600 .8125rem 'Public Sans',system-ui,sans-serif;cursor:pointer}.ds-btn-dark:hover{background:var(--graphite-raised,#3a424b)}.ds-btn-dark:focus-visible{outline:2px solid var(--on-graphite,#fff);outline-offset:2px}"
+    },
+    {
+      "name": "File-Divider Tabs",
+      "kind": "custom",
+      "refersTo": "tab",
+      "description": "Bucket tabs with tone swatch and whole-portfolio count, standing on the drawer's top border; the selected tab joins the drawer.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-tab-on\">All <span class=\"ds-tab-count\">48</span></button><button class=\"ds-tab\"><i style=\"background:#d0342c\"></i>0–30 days <span class=\"ds-tab-count\">6</span></button><button class=\"ds-tab\"><i style=\"background:#e8872a\"></i>31–60 days <span class=\"ds-tab-count\">5</span></button><button class=\"ds-tab\"><i style=\"background:#c9a227\"></i>61–90 days <span class=\"ds-tab-count\">4</span></button><button class=\"ds-tab\"><i style=\"background:#2f7d5b\"></i>Active <span class=\"ds-tab-count\">27</span></button><button class=\"ds-tab\"><i style=\"background:#6b7280\"></i>Expired <span class=\"ds-tab-count\">6</span></button></div><div class=\"ds-drawer-top\"></div>",
+      "css": ".ds-tabs{position:relative;display:flex;gap:4px;padding:4px 4px 0 8px}.ds-tab{position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 14px 8px;border:1px solid var(--rule,#c8ccd1);border-bottom:0;border-radius:3px 3px 0 0;background:var(--surface-sunk,#eef0f2);color:var(--ink,#1f252b);font:600 .8125rem 'Public Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap}.ds-tab i{width:10px;height:10px;border-radius:2px;flex:none}.ds-tab:hover{background:#e3e6e9}.ds-tab:focus-visible{outline:2px solid var(--graphite,#2b3138);outline-offset:-3px}.ds-tab-count{color:var(--muted,#5a616a);font-weight:500}.ds-tab-on,.ds-tab-on:hover{background:var(--surface,#fff);bottom:-1px;padding-bottom:9px;z-index:1}.ds-tab-on .ds-tab-count{color:var(--ink,#1f252b);font-weight:700}.ds-drawer-top{border:1px solid var(--rule,#c8ccd1);border-bottom:0;height:16px;background:var(--surface,#fff)}"
+    },
+    {
+      "name": "Status Pills",
+      "kind": "chip",
+      "refersTo": "pill-red",
+      "description": "Tinted text pill per bucket tone; the text always names the status.",
+      "html": "<span class=\"ds-pill\" style=\"background:#fbe4e2;color:#93190f\">Expiring · 0–30 days</span> <span class=\"ds-pill\" style=\"background:#fcecdc;color:#833f07\">Expiring · 31–60 days</span> <span class=\"ds-pill\" style=\"background:#f6efd2;color:#5c4700\">Expiring · 61–90 days</span> <span class=\"ds-pill\" style=\"background:#e0f0e7;color:#1b553b\">Active</span> <span class=\"ds-pill\" style=\"background:#eceef0;color:#3b424b\">Expired</span>",
+      "css": ".ds-pill{display:inline-block;margin:0 4px 6px 0;padding:3px 8px;border-radius:3px;font:600 .75rem 'Public Sans',system-ui,sans-serif;white-space:nowrap}"
+    },
+    {
+      "name": "Drawer Table",
+      "kind": "custom",
+      "refersTo": "row-edge",
+      "description": "Hairline-ruled contract table; each row is led by a 6px bucket-tone edge. Hover tint only with a real pointer; in the 767px stacked layout the selected record tints as a whole.",
+      "html": "<table class=\"ds-table\"><thead><tr><th class=\"ds-edge\"></th><th>Contract</th><th>Expiry date</th><th class=\"ds-num\">Days left</th></tr></thead><tbody><tr><td class=\"ds-edge\" style=\"background:#d0342c\"></td><td><b>NS-0142</b><small>Facilities maintenance</small></td><td>14 Dec 2026</td><td class=\"ds-num ds-days\">15</td></tr><tr class=\"ds-sel\"><td class=\"ds-edge\" style=\"background:#c9a227\"></td><td><b>NS-0088</b><small>Cloud hosting</small></td><td>3 Feb 2027</td><td class=\"ds-num ds-days\">66</td></tr><tr><td class=\"ds-edge\" style=\"background:#2f7d5b\"></td><td><b>NS-0031</b><small>Office supplies</small></td><td>30 Sep 2027</td><td class=\"ds-num ds-days\">305</td></tr></tbody></table>",
+      "css": ".ds-table{width:100%;border-collapse:collapse;border:1px solid var(--rule,#c8ccd1);background:var(--surface,#fff);color:var(--ink,#1f252b);font:400 .875rem/1.45 'Public Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-table th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule,#c8ccd1);font-size:.75rem;font-weight:600;color:var(--muted,#5a616a)}.ds-table td{padding:10px 12px;border-bottom:1px solid var(--rule-soft,#e6e8eb)}.ds-table tbody tr:last-child td{border-bottom:0}.ds-table .ds-edge{width:6px;padding:0}.ds-table small{display:block;font-size:.75rem;color:var(--muted,#5a616a)}.ds-num{text-align:right}.ds-table th.ds-num{text-align:right}.ds-days{font-weight:700}.ds-table tbody tr{cursor:pointer}@media (hover:hover){.ds-table tbody tr:hover td:not(.ds-edge){background:var(--surface-hover,#f5f6f7)}}.ds-table tbody tr.ds-sel td:not(.ds-edge){background:var(--surface-selected,#edf0f3)}"
+    },
+    {
+      "name": "Expiry Block",
+      "kind": "card",
+      "refersTo": "pill-red",
+      "description": "Top of the details panel: tone tint ground, days figure in tone ink, pill reset to white, end date.",
+      "html": "<section class=\"ds-expiry\"><p class=\"ds-expiry-days\">15 days left</p><p class=\"ds-expiry-line\"><span class=\"ds-pill-w\">Expiring · 0–30 days</span><span>Ends 14 Dec 2026</span></p></section>",
+      "css": ".ds-expiry{max-width:344px;padding:14px 16px;border-radius:4px;background:var(--red-tint,#fbe4e2);color:var(--ink,#1f252b);font-family:'Public Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-expiry p{margin:0}.ds-expiry-days{font-size:1.625rem;font-weight:700;line-height:1.1;color:var(--red-ink,#93190f)}.ds-expiry-line{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.8125rem}.ds-pill-w{padding:3px 8px;border-radius:3px;background:var(--surface,#fff);color:var(--red-ink,#93190f);font-size:.75rem;font-weight:600}"
+    },
+    {
+      "name": "Notice-Period Callout",
+      "kind": "custom",
+      "refersTo": "callout",
+      "description": "Orange attention callout with the authored warning icon.",
+      "html": "<p class=\"ds-callout\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 1.9 14.6 13.5H1.4z\"/><path d=\"M8 6.2v3.3\"/><path d=\"M8 11.7v.1\"/></svg><span>Notice period exceeds 90 days. The 90-day reminder will arrive after the notice deadline.</span></p>",
+      "css": ".ds-callout{display:flex;gap:8px;align-items:flex-start;max-width:344px;margin:0;padding:10px 12px;border-radius:4px;background:var(--orange-tint,#fcecdc);color:var(--orange-ink,#833f07);font:500 .8125rem/1.45 'Public Sans',system-ui,sans-serif}.ds-callout svg{flex:none;margin-top:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tabbed Filing Drawer",
+    "overview": "The portfolio reads like a well-kept filing cabinet. Expiry buckets are index tabs standing on the top edge of one drawer of contracts; every contract in the drawer carries its tab's colour on its leading edge. A graphite top bar sits over an off-white ground, and everything below it is hairline-ruled paper: dense, quiet, and sorted soonest-first.\n\nColour is reserved for meaning. The only hues in the interface are the five bucket tones, and they appear in a fixed grammar (solid swatch, 6px edge, tinted pill), always alongside text. Graphite is the single interactive accent. Depth comes from the graphite bar, the sunk-versus-raised tabs and hairline rules, not from shadows or cards.\n\nTypography is one family, Public Sans, set small and tight with tabular figures throughout, so dates and day counts line up in columns. Hierarchy comes from weight (400 to 700) more than size.",
+    "keyCharacteristics": [
+      "Graphite top bar over an off-white ground; white drawer surface.",
+      "Five index-tab tones (red, orange, ochre, green, slate) used only to signal expiry bucket.",
+      "File-divider tabs attached to the table's top border; the selected tab joins the drawer.",
+      "Hairline rules, no cards, no shadows on the table.",
+      "Public Sans 400/500/600/700 with tabular figures everywhere.",
+      "Authored 16px line icons (1.75 stroke, currentColor), never an icon font."
+    ],
+    "rules": [
+      {
+        "name": "The Index Tab Rule",
+        "body": "A bucket colour appears only as a solid swatch or edge, or as a tint with its own ink on top. Solid tones never carry text, and tones are never used for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never By Colour Alone Rule",
+        "body": "Every tone sits next to text that names it: the tab label, the pill label, the days figure.",
+        "section": "colors"
+      },
+      {
+        "name": "The Graphite Accent Rule",
+        "body": "There is no brand hue. Interaction (primary action, focus, caret, checked controls) is graphite.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on the body; every date, count and amount inherits it. Day counts are bold (700); past-due counts drop to muted 600.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Overlay Shadow Rule",
+        "body": "A shadow appears only on a surface that actually floats over content. Docked surfaces stay flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give every contract its bucket tone in all three places it appears: tab swatch, 6px row edge, tinted pill.",
+      "Do put tone text only on the tone's tint, using the tone's ink (for example red-ink on red-tint).",
+      "Do use graphite for the primary action, focus outline and control accents.",
+      "Do attach the bucket tabs to the drawer's top edge so the selected tab merges with the table.",
+      "Do keep figures tabular and day counts bold; show dates in full.",
+      "Do keep depth flat; use the overlay shadow only when the panel floats over the list.",
+      "Do keep icons authored, 16px, 1.75 stroke, currentColor, next to a text label."
+    ],
+    "donts": [
+      "Don't use a bucket tone for anything other than expiry bucket, error (red) or attention (orange).",
+      "Don't set text in a solid tone or show a tone without its text label.",
+      "Don't introduce a brand or accent hue beyond graphite.",
+      "Don't wrap contracts or counts in cards or KPI tiles; the drawer table is the container and the tabs are the summary.",
+      "Don't add shadows to the table, tabs, pills or docked panel.",
+      "Don't add a second type family; hierarchy comes from Public Sans weights."
+    ]
+  }
+}

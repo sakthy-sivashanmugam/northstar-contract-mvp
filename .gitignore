@@ -19,3 +19,10 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Impeccable local/generated artifacts
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/mocks/
+.impeccable/review/

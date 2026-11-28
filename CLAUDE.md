@@ -12,12 +12,13 @@ An internal MVP that gives **Procurement Users** and **Business Owners** a singl
 
 | Layer | Choice |
 |---|---|
-| Backend | Python + FastAPI |
-| Validation | Pydantic |
-| ORM | SQLAlchemy |
+| Backend | Python + FastAPI (served locally with uvicorn) |
+| Validation | Pydantic (+ pydantic-settings for configuration) |
+| ORM | SQLAlchemy 2.x (psycopg 3 driver) |
 | Database | PostgreSQL |
-| Frontend | React + TypeScript + Vite |
-| Backend/API tests | pytest |
+| Authentication | JWT (PyJWT, HS256) with bcrypt password hashing; seeded local accounts only |
+| Frontend | React + TypeScript + Vite, with React Router; Public Sans via @fontsource |
+| Backend/API tests | pytest (FastAPI TestClient via httpx) |
 | End-to-end tests | Playwright |
 | Notifications | Email sandbox/mock only |
 | Collaboration | Git + GitHub |
