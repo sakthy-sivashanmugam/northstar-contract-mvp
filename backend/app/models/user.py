@@ -22,6 +22,8 @@ class User(TimestampMixin, Base):
     role: Mapped[UserRole] = mapped_column(
         Enum(UserRole, name="user_role", native_enum=False, create_constraint=True, length=32)
     )
+    # bcrypt hash. NULL = the user cannot log in. Never exposed via the API.
+    password_hash: Mapped[str | None] = mapped_column(String(255))
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email!r} role={self.role}>"

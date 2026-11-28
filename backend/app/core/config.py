@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -19,6 +19,18 @@ class Settings(BaseSettings):
 
     # Fallback recipient for expiry alerts when a contract has no Procurement Owner.
     shared_mailbox_email: str = "procurement-shared@northstar.example"
+
+    # Auth. Optional here so DB scripts (init_db, seed) run without it;
+    # the API refuses to start unless it is set (see app.main).
+    jwt_secret_key: SecretStr | None = None
+    access_token_expire_minutes: int = Field(default=60, ge=1, le=24 * 60)
+    bcrypt_rounds: int = Field(default=12, ge=4, le=15)
+
+    # Local-development password given to every seeded user. Unset = seeded users cannot log in.
+    seed_user_password: SecretStr | None = None
+
+    # Origins allowed to call the API from a browser (Vite dev server by default).
+    cors_origins: list[str] = ["http://localhost:5173"]
 
     @property
     def database_url(self) -> URL:

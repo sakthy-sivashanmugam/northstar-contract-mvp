@@ -8,6 +8,8 @@ from app.services.expiry import (
     ExpiryBucket,
     ExpiryStatus,
     days_until_expiry,
+    end_date_range_for_bucket,
+    end_date_range_for_status,
     expiry_bucket,
     expiry_status,
     notice_period_warning,
@@ -51,6 +53,27 @@ def test_days_until_expiry_crosses_month_and_leap_day() -> None:
 
 def test_bucket_values_match_api_labels() -> None:
     assert [b.value for b in ExpiryBucket] == ["0_30", "31_60", "61_90"]
+
+
+def _in_range(d: date, rng: tuple[date | None, date | None]) -> bool:
+    low, high = rng
+    return (low is None or d >= low) and (high is None or d <= high)
+
+
+@pytest.mark.parametrize("status", list(ExpiryStatus))
+def test_status_date_range_agrees_with_expiry_status(status: ExpiryStatus) -> None:
+    rng = end_date_range_for_status(status, TODAY)
+    for days in range(-400, 401):
+        end = end_in(days)
+        assert _in_range(end, rng) == (expiry_status(end, TODAY) == status), days
+
+
+@pytest.mark.parametrize("bucket", list(ExpiryBucket))
+def test_bucket_date_range_agrees_with_expiry_bucket(bucket: ExpiryBucket) -> None:
+    rng = end_date_range_for_bucket(bucket, TODAY)
+    for days in range(-400, 401):
+        end = end_in(days)
+        assert _in_range(end, rng) == (expiry_bucket(end, TODAY) == bucket), days
 
 
 def test_notice_period_90_has_no_warning() -> None:

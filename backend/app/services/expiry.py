@@ -14,7 +14,7 @@ days_until_expiry = (end_date - today).days
 A contract ending today (days == 0) is EXPIRING_SOON, not EXPIRED.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from enum import StrEnum
 
 EXPIRY_WINDOW_DAYS = 90
@@ -57,6 +57,38 @@ def expiry_bucket(end_date: date, today: date) -> ExpiryBucket | None:
     if days <= 60:
         return ExpiryBucket.DAYS_31_60
     return ExpiryBucket.DAYS_61_90
+
+
+EndDateRange = tuple[date | None, date | None]  # inclusive (min, max); None = unbounded
+
+
+def end_date_range_for_status(status: ExpiryStatus, today: date) -> EndDateRange:
+    """Inclusive end_date range whose contracts have `status` on `today`.
+
+    Lets queries filter in the database while the thresholds stay defined here.
+    Must agree with expiry_status(); tests enforce this.
+    """
+    if status is ExpiryStatus.EXPIRED:
+        return (None, today - timedelta(days=1))
+    if status is ExpiryStatus.EXPIRING_SOON:
+        return (today, today + timedelta(days=EXPIRY_WINDOW_DAYS))
+    return (today + timedelta(days=EXPIRY_WINDOW_DAYS + 1), None)
+
+
+_BUCKET_DAY_RANGES: dict[ExpiryBucket, tuple[int, int]] = {
+    ExpiryBucket.DAYS_0_30: (0, 30),
+    ExpiryBucket.DAYS_31_60: (31, 60),
+    ExpiryBucket.DAYS_61_90: (61, 90),
+}
+
+
+def end_date_range_for_bucket(bucket: ExpiryBucket, today: date) -> EndDateRange:
+    """Inclusive end_date range whose contracts fall in `bucket` on `today`.
+
+    Must agree with expiry_bucket(); tests enforce this.
+    """
+    low, high = _BUCKET_DAY_RANGES[bucket]
+    return (today + timedelta(days=low), today + timedelta(days=high))
 
 
 def notice_period_warning(notice_period_days: int) -> str | None:

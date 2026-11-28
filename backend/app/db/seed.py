@@ -9,6 +9,7 @@ Usage (from backend/):  python -m app.db.seed
 - Idempotent upsert on natural keys (users.email, suppliers.name,
   contracts.contract_id): re-running updates the seeded rows back to their
   defined values (dates re-anchored to today) and never creates duplicates.
+- Seeded users get the local-dev login password from SEED_USER_PASSWORD (if set).
 - No alert_logs or audit_logs are seeded: those are produced by the alert job
   (a later stage). Existing alert/audit rows are never touched.
 
@@ -23,6 +24,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.security import hash_password
 from app.models import Contract, RenewalType, Supplier, User, UserRole
 
 
@@ -133,9 +135,14 @@ CONTRACTS: tuple[ContractSeed, ...] = (
 )
 
 
-def seed(session: Session, today: date | None = None) -> None:
-    """Upsert all seed rows. Flushes but does not commit; the caller owns the transaction."""
+def seed(session: Session, today: date | None = None, user_password: str | None = None) -> None:
+    """Upsert all seed rows. Flushes but does not commit; the caller owns the transaction.
+
+    If `user_password` is given, every seeded user gets that (local-dev) login
+    password; otherwise existing password hashes are left unchanged.
+    """
     today = today or date.today()
+    password_hash = hash_password(user_password) if user_password else None
 
     users_by_email: dict[str, User] = {}
     for u in USERS:
@@ -145,6 +152,8 @@ def seed(session: Session, today: date | None = None) -> None:
             session.add(user)
         user.full_name = u.full_name
         user.role = u.role
+        if password_hash is not None:
+            user.password_hash = password_hash
         users_by_email[u.email] = user
 
     suppliers_by_name: dict[str, Supplier] = {}
@@ -183,15 +192,19 @@ def seed(session: Session, today: date | None = None) -> None:
 
 
 def main() -> None:
+    from app.core.config import get_settings
     from app.db.session import SessionLocal  # imported here so seed data is importable without a DB
 
     today = date.today()
+    password = get_settings().seed_user_password
     with SessionLocal() as session, session.begin():
-        seed(session, today)
+        seed(session, today, password.get_secret_value() if password else None)
     print(
         f"Seeded {len(USERS)} users, {len(SUPPLIERS)} suppliers, "
         f"{len(CONTRACTS)} contracts (dates relative to {today.isoformat()})."
     )
+    if password is None:
+        print("  SEED_USER_PASSWORD not set: seeded users' login passwords were left unchanged.")
     for c in CONTRACTS:
         print(f"  {c.contract_id}  {c.scenario:<26} end = today {c.days_until_end:+d}d")
 
