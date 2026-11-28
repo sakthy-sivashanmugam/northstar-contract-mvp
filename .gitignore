@@ -26,3 +26,9 @@ Thumbs.db
 .impeccable/hook.pending.json
 .impeccable/mocks/
 .impeccable/review/
+
+# Local AI tooling / machine-specific configuration
+.agents/
+.claude/settings.local.json
+.claude/skills/impeccable/
+.codex/
