@@ -4,35 +4,18 @@ Requires the PostgreSQL database configured in backend/.env. Each test runs
 inside a transaction that is rolled back, so the database is left unchanged.
 """
 
-from collections.abc import Iterator
 from datetime import date
 
-import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.db.base import Base
 from app.db.seed import CONTRACTS, SUPPLIERS, USERS, seed
-from app.db.session import engine
 from app.models import AlertLog, Contract, Supplier, User, UserRole
 
 TODAY = date(2027, 3, 15)  # fixed so the test never depends on the real date
 
 SEED_EMAILS = [u.email for u in USERS]
 SEED_CONTRACT_IDS = [c.contract_id for c in CONTRACTS]
-
-
-@pytest.fixture
-def session() -> Iterator[Session]:
-    Base.metadata.create_all(engine)
-    with engine.connect() as conn:
-        trans = conn.begin()
-        sess = Session(bind=conn, join_transaction_mode="create_savepoint")
-        try:
-            yield sess
-        finally:
-            sess.close()
-            trans.rollback()
 
 
 def _counts(session: Session) -> tuple[int, int, int, int]:

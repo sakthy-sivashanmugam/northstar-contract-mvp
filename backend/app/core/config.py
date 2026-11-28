@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     postgres_password: SecretStr
     db_echo: bool = False
 
+    # Fallback recipient for expiry alerts when a contract has no Procurement Owner.
+    shared_mailbox_email: str = "procurement-shared@northstar.example"
+
     @property
     def database_url(self) -> URL:
         # URL.create escapes special characters in credentials safely.
