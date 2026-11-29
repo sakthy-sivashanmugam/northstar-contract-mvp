@@ -4,14 +4,18 @@ import type { RefObject } from "react";
 import { getContract } from "../api/contracts";
 import type { AlertHistoryItem, ContractDetail, RenewalType, UserRef } from "../api/types";
 import { useApi } from "../hooks/useApi";
-import { contractTone } from "../lib/buckets";
+import { contractTone, expiryNotice } from "../lib/buckets";
 import { describeDays, formatDate, formatDateTime, formatMoney } from "../lib/format";
 import { CloseIcon, MailboxIcon, WarningIcon } from "./icons";
+import { ExpiryNotice } from "./ExpiryNotice";
+import { StatusEditor } from "./StatusEditor";
 import { StatusPill } from "./StatusPill";
 
 interface Props {
   contractId: number | null; // null = the URL id was not a valid number
   onClose: () => void;
+  /** Called after the contract's status is changed, so the list can refresh. */
+  onStatusChanged: () => void;
 }
 
 const RENEWAL_LABELS: Record<RenewalType, string> = {
@@ -20,7 +24,7 @@ const RENEWAL_LABELS: Record<RenewalType, string> = {
   NO_RENEWAL: "No renewal",
 };
 
-export function ContractPanel({ contractId, onClose }: Props) {
+export function ContractPanel({ contractId, onClose, onStatusChanged }: Props) {
   const fetcher = useCallback((signal: AbortSignal) => getContract(contractId ?? 0, signal), [contractId]);
   const { data, error, loading, reload } = useApi(fetcher, contractId === null ? null : `contract:${contractId}`);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -76,7 +80,14 @@ export function ContractPanel({ contractId, onClose }: Props) {
           </div>
         </div>
       ) : (
-        <PanelBody contract={current} headingRef={headingRef} />
+        <PanelBody
+          contract={current}
+          headingRef={headingRef}
+          onStatusSaved={() => {
+            reload();
+            onStatusChanged();
+          }}
+        />
       )}
     </aside>
   );
@@ -85,9 +96,11 @@ export function ContractPanel({ contractId, onClose }: Props) {
 function PanelBody({
   contract: c,
   headingRef,
+  onStatusSaved,
 }: {
   contract: ContractDetail;
   headingRef: RefObject<HTMLHeadingElement>;
+  onStatusSaved: () => void;
 }) {
   return (
     <div className="panel__body">
@@ -106,6 +119,16 @@ function PanelBody({
         <p className="expiry__line">
           <StatusPill contract={c} /> <span>Ends {formatDate(c.end_date)}</span>
         </p>
+        {expiryNotice(c) && (
+          <p className="expiry__notice">
+            <ExpiryNotice contract={c} />
+          </p>
+        )}
+      </section>
+
+      <section className="panel__section" aria-labelledby="sec-status">
+        <h3 id="sec-status">Status</h3>
+        <StatusEditor contract={c} onSaved={onStatusSaved} />
       </section>
 
       {c.notice_period_warning && (

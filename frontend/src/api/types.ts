@@ -1,6 +1,11 @@
 // TypeScript mirrors of the backend response schemas (backend/app/schemas).
 
 export type ExpiryStatus = "ACTIVE" | "EXPIRING_SOON" | "EXPIRED";
+/**
+ * User-facing status: New / In-progress / Active / Terminated are set by users;
+ * Expired comes from the end date (a Terminated contract stays Terminated).
+ */
+export type ContractStatus = "NEW" | "IN_PROGRESS" | "ACTIVE" | "TERMINATED" | "EXPIRED";
 export type ExpiryBucket = "0_30" | "31_60" | "61_90";
 export type UserRole = "PROCUREMENT_USER" | "BUSINESS_OWNER";
 export type RenewalType = "AUTO_RENEWAL" | "MANUAL_RENEWAL" | "NO_RENEWAL";
@@ -40,6 +45,7 @@ export interface ContractListItem {
   start_date: string;
   end_date: string;
   days_remaining: number;
+  status: ContractStatus;
   expiry_status: ExpiryStatus;
   expiry_bucket: ExpiryBucket | null;
   procurement_owner: UserRef | null;
@@ -94,6 +100,14 @@ export interface OwnerOption {
 export interface LookupsResponse {
   categories: string[];
   procurement_owners: OwnerOption[];
+  procurement_owner_options: OwnerOption[];
+  business_owner_options: OwnerOption[];
+  suppliers: SupplierOption[];
+}
+
+export interface SupplierOption {
+  id: number;
+  name: string;
 }
 
 export interface ContractListParams {
@@ -102,8 +116,23 @@ export interface ContractListParams {
   search?: string;
   status?: ExpiryStatus;
   bucket?: ExpiryBucket;
+  contract_status?: ContractStatus;
   category?: string;
   procurement_owner_id?: number;
   end_date_from?: string;
   end_date_to?: string;
+}
+
+export interface ContractCreate {
+  title: string;
+  category: string;
+  supplier_id: number;
+  start_date: string;
+  end_date: string;
+  currency: string;
+  renewal_type?: RenewalType;
+  notice_period_days: number;
+  procurement_owner_id: number | null;
+  business_owner_id: number | null;
+  contract_value: string | null;
 }

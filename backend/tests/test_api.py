@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import AlertLog, AlertStatus, AlertType, Contract
+from app.models import AlertLog, AlertStatus, AlertType, Contract, Supplier, User, UserRole
 from tests.conftest import API_TODAY, TEST_PASSWORD
 
 LOGIN = "/api/v1/auth/login"
@@ -84,6 +84,85 @@ def test_unauthenticated_requests_return_401(client: TestClient, path: str) -> N
     resp = client.get(path)
     assert resp.status_code == 401
     assert resp.headers["www-authenticate"] == "Bearer"
+
+
+def test_create_contract_returns_details_and_updates_list(
+    client: TestClient, auth: dict[str, str], session: Session
+) -> None:
+    supplier = session.scalar(select(Supplier).where(Supplier.name == "Brightwave Cloud Services Ltd"))
+    assert supplier is not None
+    payload = {
+        "title": "New cloud services agreement",
+        "category": "Software",
+        "supplier_id": supplier.id,
+        "start_date": "2027-01-01",
+        "end_date": "2028-01-01",
+        "currency": "GBP",
+        "renewal_type": "MANUAL_RENEWAL",
+        "notice_period_days": 60,
+        "contract_value": "12500.00",
+    }
+
+    response = client.post(CONTRACTS, json=payload, headers=auth)
+
+    assert response.status_code == 201
+    created = response.json()
+    assert created["contract_id"] == "NS-CON-1011"
+    assert created["supplier"]["id"] == supplier.id
+    assert created["contract_value"] == "12500.00"
+    assert created["notice_period_days"] == 60
+    listed = client.get(CONTRACTS, headers=auth).json()
+    assert listed["total"] == 11
+    assert created["contract_id"] in _ids(listed)
+
+
+def test_create_contract_defaults_renewal_type_when_omitted(
+    client: TestClient, auth: dict[str, str], session: Session
+) -> None:
+    supplier = session.scalar(select(Supplier).where(Supplier.name == "Brightwave Cloud Services Ltd"))
+    assert supplier is not None
+    payload = {
+        "title": "Contract without renewal type",
+        "category": "Software",
+        "supplier_id": supplier.id,
+        "start_date": "2027-01-01",
+        "end_date": "2028-01-01",
+        "currency": "CHF",
+        "notice_period_days": 30,
+    }
+
+    response = client.post(CONTRACTS, json=payload, headers=auth)
+
+    assert response.status_code == 201
+    assert response.json()["renewal_type"] == "MANUAL_RENEWAL"
+    assert response.json()["currency"] == "CHF"
+
+
+def test_create_contract_requires_non_nullable_fields(client: TestClient, auth: dict[str, str]) -> None:
+    assert client.post(CONTRACTS, json={}, headers=auth).status_code == 422
+
+
+def test_create_contract_rejects_owner_with_wrong_role(
+    client: TestClient, auth: dict[str, str], session: Session
+) -> None:
+    supplier = session.scalar(select(Supplier).where(Supplier.name == "Brightwave Cloud Services Ltd"))
+    business_owner = session.scalar(select(User).where(User.role == UserRole.BUSINESS_OWNER))
+    assert supplier is not None
+    assert business_owner is not None
+    payload = {
+        "title": "New cloud services agreement",
+        "category": "Software",
+        "supplier_id": supplier.id,
+        "start_date": "2027-01-01",
+        "end_date": "2028-01-01",
+        "currency": "GBP",
+        "renewal_type": "MANUAL_RENEWAL",
+        "notice_period_days": 30,
+        "procurement_owner_id": business_owner.id,
+    }
+    response = client.post(CONTRACTS, json=payload, headers=auth)
+    assert response.status_code == 422
+    assert "must be a procurement user" in response.json()["detail"]
 
 
 def test_invalid_token_returns_401(client: TestClient) -> None:

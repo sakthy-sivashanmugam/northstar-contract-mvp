@@ -35,6 +35,13 @@
   --slate-solid: #6b7280;
   --slate-tint: #eceef0;
   --slate-ink: #3b424b;
+  /* Status-only tones (New, In-progress); never used for expiry buckets */
+  --blue-solid: #2f6db5;
+  --blue-tint: #e2ecf8;
+  --blue-ink: #1b4579;
+  --violet-solid: #7357b8;
+  --violet-tint: #ece6f8;
+  --violet-ink: #47308a;
 
   /* Type */
   --font: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -67,4 +74,6 @@
 .tone-ochre { --tone-solid: var(--ochre-solid); --tone-tint: var(--ochre-tint); --tone-ink: var(--ochre-ink); }
 .tone-green { --tone-solid: var(--green-solid); --tone-tint: var(--green-tint); --tone-ink: var(--green-ink); }
 .tone-slate { --tone-solid: var(--slate-solid); --tone-tint: var(--slate-tint); --tone-ink: var(--slate-ink); }
+.tone-blue { --tone-solid: var(--blue-solid); --tone-tint: var(--blue-tint); --tone-ink: var(--blue-ink); }
+.tone-violet { --tone-solid: var(--violet-solid); --tone-tint: var(--violet-tint); --tone-ink: var(--violet-ink); }
 .tone-neutral { --tone-solid: var(--graphite); --tone-tint: var(--surface-sunk); --tone-ink: var(--ink); }

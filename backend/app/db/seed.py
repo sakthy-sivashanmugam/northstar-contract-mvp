@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
-from app.models import Contract, RenewalType, Supplier, User, UserRole
+from app.models import Contract, LifecycleStatus, RenewalType, Supplier, User, UserRole
 
 
 @dataclass(frozen=True)
@@ -50,6 +50,8 @@ class ContractSeed:
     currency: str
     renewal_type: RenewalType
     notice_period_days: int
+    # User-maintained status; running sample contracts are already Active.
+    lifecycle_status: LifecycleStatus = LifecycleStatus.ACTIVE
 
 
 USERS: tuple[UserSeed, ...] = (
@@ -82,6 +84,7 @@ CONTRACTS: tuple[ContractSeed, ...] = (
         "Copperleaf Office Supplies", "tom.ellis@northstar.example", "aisha.khan@northstar.example",
         days_until_end=400, term_days=730, contract_value=Decimal("35000.00"), currency="GBP",
         renewal_type=RenewalType.MANUAL_RENEWAL, notice_period_days=30,
+        lifecycle_status=LifecycleStatus.NEW,
     ),
     ContractSeed(
         "NS-CON-1003", "active_boundary_91", "Warehouse Freight Services", "Logistics",
@@ -94,6 +97,7 @@ CONTRACTS: tuple[ContractSeed, ...] = (
         "Kestrel Security Services", "priya.raman@northstar.example", "lukas.berg@northstar.example",
         days_until_end=12, term_days=730, contract_value=Decimal("156000.00"), currency="GBP",
         renewal_type=RenewalType.MANUAL_RENEWAL, notice_period_days=30,
+        lifecycle_status=LifecycleStatus.IN_PROGRESS,
     ),
     ContractSeed(
         "NS-CON-1005", "expiring_31_60", "ERP Support Licences", "Software",
@@ -187,6 +191,7 @@ def seed(session: Session, today: date | None = None, user_password: str | None 
         contract.currency = c.currency
         contract.renewal_type = c.renewal_type
         contract.notice_period_days = c.notice_period_days
+        contract.lifecycle_status = c.lifecycle_status
 
     session.flush()
 

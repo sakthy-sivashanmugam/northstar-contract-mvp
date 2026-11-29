@@ -35,6 +35,14 @@ def test_lookups_lists_only_assigned_procurement_owners(client: TestClient) -> N
     assert all(set(o) == {"id", "full_name"} for o in body["procurement_owners"])
 
 
+def test_lookups_include_create_form_options(client: TestClient) -> None:
+    body = client.get(LOOKUPS, headers=_auth(client)).json()
+    assert len(body["suppliers"]) == 6
+    assert len(body["procurement_owner_options"]) == 3
+    assert len(body["business_owner_options"]) == 3
+    assert {supplier["name"] for supplier in body["suppliers"]} >= {"Brightwave Cloud Services Ltd"}
+
+
 def test_owner_ids_from_lookups_filter_the_contract_list(client: TestClient) -> None:
     headers = _auth(client)
     owners = client.get(LOOKUPS, headers=headers).json()["procurement_owners"]

@@ -3,6 +3,11 @@
 Expiry status (Active / Expiring Soon / Expired) and the 0-30 / 31-60 / 61-90
 bucket are deliberately NOT stored: they are derived from end_date and "today"
 in the business-logic layer (see CLAUDE.md).
+
+lifecycle_status (New / In-progress / Active / Terminated) IS stored: users
+set it. The status shown to users is "Expired" once the end date has passed,
+unless the contract was Terminated or a user set its status after the end date
+(status_changed_on > end_date); see app.services.contract_status.
 """
 
 from datetime import date
@@ -28,6 +33,15 @@ class RenewalType(StrEnum):
     AUTO_RENEWAL = "AUTO_RENEWAL"
     MANUAL_RENEWAL = "MANUAL_RENEWAL"
     NO_RENEWAL = "NO_RENEWAL"
+
+
+class LifecycleStatus(StrEnum):
+    """User-maintained contract status. New contracts start as NEW."""
+
+    NEW = "NEW"
+    IN_PROGRESS = "IN_PROGRESS"
+    ACTIVE = "ACTIVE"
+    TERMINATED = "TERMINATED"
 
 
 class Contract(TimestampMixin, Base):
@@ -66,6 +80,14 @@ class Contract(TimestampMixin, Base):
         Enum(RenewalType, name="renewal_type", native_enum=False, create_constraint=True, length=32)
     )
     notice_period_days: Mapped[int] = mapped_column(Integer)
+    lifecycle_status: Mapped[LifecycleStatus] = mapped_column(
+        Enum(LifecycleStatus, name="lifecycle_status", native_enum=False, create_constraint=True, length=32),
+        default=LifecycleStatus.NEW,
+        server_default=LifecycleStatus.NEW.value,
+        index=True,
+    )
+    # Business date of the last user status change; None if never changed by a user.
+    status_changed_on: Mapped[date | None] = mapped_column(Date)
 
     supplier: Mapped["Supplier"] = relationship(back_populates="contracts")
     procurement_owner: Mapped["User | None"] = relationship(foreign_keys=[procurement_owner_id])

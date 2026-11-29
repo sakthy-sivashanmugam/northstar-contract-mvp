@@ -31,6 +31,16 @@ export function WarningIcon(props: IconProps) {
   );
 }
 
+export function BellIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 11.5V7a4 4 0 0 1 8 0v4.5" />
+      <path d="M2.75 11.5h10.5" />
+      <path d="M6.75 13.75a1.4 1.4 0 0 0 2.5 0" />
+    </Icon>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <Icon {...props}>

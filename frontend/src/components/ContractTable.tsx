@@ -2,9 +2,10 @@ import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 
 import type { ContractListItem } from "../api/types";
-import { contractTone } from "../lib/buckets";
+import { contractTone, expiryNotice } from "../lib/buckets";
 import { formatDate, formatDays } from "../lib/format";
 import { AttentionCell } from "./AttentionCell";
+import { ExpiryNotice } from "./ExpiryNotice";
 import { ArrowUpIcon } from "./icons";
 import { StatusPill } from "./StatusPill";
 
@@ -45,6 +46,7 @@ export function ContractTable({ items, selectedId, queryString, busy, onOpen }: 
             Days left
           </th>
           <th scope="col">Status</th>
+          <th scope="col">Expiry notification</th>
           <th scope="col" className="col-attention">
             Attention
           </th>
@@ -94,6 +96,12 @@ export function ContractTable({ items, selectedId, queryString, busy, onOpen }: 
               </td>
               <td data-label="Status">
                 <StatusPill contract={c} />
+              </td>
+              <td
+                data-label="Expiry notification"
+                className={expiryNotice(c) ? undefined : "col-notice--none"}
+              >
+                <ExpiryNotice contract={c} />
               </td>
               <td
                 data-label="Attention"

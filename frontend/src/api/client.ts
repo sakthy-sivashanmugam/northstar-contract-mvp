@@ -28,7 +28,7 @@ export class ApiError extends Error {
 type QueryValue = string | number | undefined | null;
 
 interface RequestOptions {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH";
   params?: Record<string, QueryValue>;
   body?: unknown;
   signal?: AbortSignal;
@@ -49,7 +49,17 @@ function messageFrom(body: unknown, status: number): string {
   if (body && typeof body === "object" && "detail" in body) {
     const detail = (body as { detail: unknown }).detail;
     if (typeof detail === "string") return detail;
-    if (Array.isArray(detail) && detail.length > 0) return "Some of the filter values are not valid.";
+    if (Array.isArray(detail) && detail.length > 0) {
+      const fields = detail
+        .map((item) => {
+          const loc = (item as { loc?: unknown }).loc;
+          return Array.isArray(loc) ? String(loc[loc.length - 1]).replace(/_/g, " ") : null;
+        })
+        .filter((field): field is string => Boolean(field) && field !== "body");
+      return fields.length > 0
+        ? `Some of the submitted values are not valid: ${[...new Set(fields)].join(", ")}.`
+        : "Some of the submitted values are not valid.";
+    }
   }
   return status >= 500 ? "The server ran into a problem." : `Request failed (${status}).`;
 }

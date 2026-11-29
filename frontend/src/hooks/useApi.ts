@@ -4,6 +4,8 @@ import { ApiError } from "../api/client";
 
 export interface ApiState<T> {
   data: T | null;
+  /** The key `data` was fetched for; differs from the current key while a new request loads. */
+  dataKey: string | null;
   error: ApiError | null;
   loading: boolean;
   reload: () => void;
@@ -16,6 +18,7 @@ export interface ApiState<T> {
  */
 export function useApi<T>(fetcher: (signal: AbortSignal) => Promise<T>, key: string | null): ApiState<T> {
   const [data, setData] = useState<T | null>(null);
+  const [dataKey, setDataKey] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(key !== null);
   const [attempt, setAttempt] = useState(0);
@@ -30,7 +33,9 @@ export function useApi<T>(fetcher: (signal: AbortSignal) => Promise<T>, key: str
     setError(null);
     fetcher(controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setData(result);
+        if (controller.signal.aborted) return;
+        setData(result);
+        setDataKey(key);
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
@@ -44,5 +49,5 @@ export function useApi<T>(fetcher: (signal: AbortSignal) => Promise<T>, key: str
   }, [key, attempt]);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
-  return { data, error, loading, reload };
+  return { data, dataKey, error, loading, reload };
 }

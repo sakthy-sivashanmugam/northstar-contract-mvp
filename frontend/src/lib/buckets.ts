@@ -1,12 +1,12 @@
 // The workspace tabs and how each maps onto the API's status / bucket filters.
 // Status and bucket are always computed by the backend; this file only labels them.
 
-import type { ContractListItem, ContractListParams, ExpirySummary } from "../api/types";
+import type { ContractListItem, ContractListParams, ContractStatus, ExpirySummary } from "../api/types";
 
 export type TabId = "all" | "0_30" | "31_60" | "61_90" | "active" | "expired";
 
 /** Visual tone; each maps to a colour token family in tokens.css. */
-export type Tone = "neutral" | "red" | "orange" | "ochre" | "green" | "slate";
+export type Tone = "neutral" | "red" | "orange" | "ochre" | "green" | "slate" | "blue" | "violet";
 
 export interface TabDef {
   id: TabId;
@@ -24,7 +24,8 @@ export const TABS: readonly TabDef[] = [
   { id: "0_30", label: "0–30", unit: " days", tone: "red", filter: { bucket: "0_30" }, count: (s) => s.expiring_0_30 },
   { id: "31_60", label: "31–60", unit: " days", tone: "orange", filter: { bucket: "31_60" }, count: (s) => s.expiring_31_60 },
   { id: "61_90", label: "61–90", unit: " days", tone: "ochre", filter: { bucket: "61_90" }, count: (s) => s.expiring_61_90 },
-  { id: "active", label: "Active", tone: "green", filter: { status: "ACTIVE" }, count: (s) => s.active },
+  // Over 90 days to expiry (expiry window, not the user-set "Active" status).
+  { id: "active", label: "Over 90", unit: " days", tone: "green", filter: { status: "ACTIVE" }, count: (s) => s.active },
   { id: "expired", label: "Expired", tone: "slate", filter: { status: "EXPIRED" }, count: (s) => s.expired },
 ];
 
@@ -49,9 +50,33 @@ export function contractTone(c: Pick<ContractListItem, "expiry_status" | "expiry
   return "ochre";
 }
 
-export function statusLabel(c: Pick<ContractListItem, "expiry_status" | "expiry_bucket">): string {
-  if (c.expiry_status === "EXPIRED") return "Expired";
-  if (c.expiry_status === "ACTIVE") return "Active";
-  const range = c.expiry_bucket ? c.expiry_bucket.replace("_", "–") : "";
-  return `Expiring · ${range} days`;
+/** Contract statuses in lifecycle order. Expired is derived from the end date and never set by users. */
+export const CONTRACT_STATUSES: readonly { value: ContractStatus; label: string; tone: Tone }[] = [
+  { value: "NEW", label: "New", tone: "blue" },
+  { value: "IN_PROGRESS", label: "In-progress", tone: "violet" },
+  { value: "ACTIVE", label: "Active", tone: "green" },
+  { value: "TERMINATED", label: "Terminated", tone: "neutral" },
+  { value: "EXPIRED", label: "Expired", tone: "slate" },
+];
+
+function statusDef(status: ContractStatus) {
+  return CONTRACT_STATUSES.find((s) => s.value === status) ?? CONTRACT_STATUSES[0]!;
+}
+
+/** Status alone (no duration): the duration is shown by the expiry notification. */
+export function statusLabel(c: Pick<ContractListItem, "status">): string {
+  return statusDef(c.status).label;
+}
+
+export function statusTone(c: Pick<ContractListItem, "status">): Tone {
+  return statusDef(c.status).tone;
+}
+
+/** The expiry-window notification for an expiring contract, or null when none applies. */
+export function expiryNotice(
+  c: Pick<ContractListItem, "status" | "expiry_status" | "expiry_bucket">,
+): { label: string; tone: Tone } | null {
+  // A terminated contract is not heading for expiry, so no notification.
+  if (c.status === "TERMINATED" || c.expiry_status !== "EXPIRING_SOON" || !c.expiry_bucket) return null;
+  return { label: `Expires in ${c.expiry_bucket.replace("_", "–")} days`, tone: contractTone(c) };
 }

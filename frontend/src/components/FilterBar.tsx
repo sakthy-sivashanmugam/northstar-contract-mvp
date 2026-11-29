@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { LookupsResponse } from "../api/types";
 import type { ContractQuery } from "../hooks/useContractQuery";
+import { CONTRACT_STATUSES } from "../lib/buckets";
 import { SearchIcon } from "./icons";
 
 interface Props {
@@ -30,7 +31,7 @@ export function FilterBar({ query, lookups, hasFilters, rangeError, onChange, on
   }, [searchText, query.search, onChange]);
 
   const activeExtra =
-    (query.category ? 1 : 0) + (query.owner !== null ? 1 : 0) + (query.endFrom || query.endTo ? 1 : 0);
+    (query.category ? 1 : 0) + (query.status ? 1 : 0) + (query.owner !== null ? 1 : 0) + (query.endFrom || query.endTo ? 1 : 0);
 
   return (
     <form className="filters" role="search" aria-label="Filter contracts" onSubmit={(e) => e.preventDefault()}>
@@ -68,6 +69,22 @@ export function FilterBar({ query, lookups, hasFilters, rangeError, onChange, on
             {lookups?.categories.map((c) => (
               <option key={c} value={c}>
                 {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor="f-status">Status</label>
+          <select
+            id="f-status"
+            value={query.status}
+            onChange={(e) => onChange({ status: e.target.value as ContractQuery["status"] })}
+          >
+            <option value="">All statuses</option>
+            {CONTRACT_STATUSES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
