@@ -6,7 +6,7 @@ import type { ContractDetail, ContractStatus } from "../api/types";
 import { CONTRACT_STATUSES } from "../lib/buckets";
 
 interface Props {
-  contract: Pick<ContractDetail, "id" | "status" | "days_remaining">;
+  contract: Pick<ContractDetail, "id" | "status" | "allowed_statuses">;
   onSaved: () => void;
 }
 
@@ -16,8 +16,9 @@ interface Props {
  */
 export function StatusEditor({ contract, onSaved }: Props) {
   const selectId = useId();
-  const ended = contract.days_remaining < 0;
-  const options = CONTRACT_STATUSES.filter((s) => s.value !== "EXPIRED" || ended);
+  // The backend decides which statuses may be chosen; Expired is offered only after the end date.
+  const options = CONTRACT_STATUSES.filter((s) => contract.allowed_statuses.includes(s.value));
+  const ended = contract.allowed_statuses.includes("EXPIRED");
   const [value, setValue] = useState<ContractStatus>(contract.status);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);

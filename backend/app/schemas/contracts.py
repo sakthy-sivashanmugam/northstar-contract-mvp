@@ -65,6 +65,8 @@ class ContractDetail(ContractListItem):
     renewal_type: RenewalType
     notice_period_days: int
     notice_period_warning: str | None
+    # Statuses a user may choose today (Expired only once the end date has passed).
+    allowed_statuses: list[ContractStatus]
     alert_history: list[AlertHistoryItem]
     created_at: datetime
     updated_at: datetime

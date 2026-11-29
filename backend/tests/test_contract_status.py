@@ -72,3 +72,50 @@ def test_stored_status_filter_excludes_auto_expired(status: ContractStatus) -> N
     criteria = status_filter(status)
     assert criteria.stored == (LifecycleStatus(status.value),)
     assert criteria.expired is False
+
+
+# --- Expiry tracking, allowed statuses and combining filters --------------------
+
+from app.services.contract_status import (  # noqa: E402
+    EXPIRY_TRACKED,
+    allowed_statuses,
+    combine_criteria,
+    tracks_expiry,
+)
+
+
+def test_terminated_contracts_are_not_tracked_for_expiry() -> None:
+    assert tracks_expiry(LifecycleStatus.TERMINATED) is False
+    for stored in (LifecycleStatus.NEW, LifecycleStatus.IN_PROGRESS, LifecycleStatus.ACTIVE):
+        assert tracks_expiry(stored) is True
+    assert LifecycleStatus.TERMINATED not in EXPIRY_TRACKED.stored
+
+
+@pytest.mark.parametrize(("days", "offers_expired"), [(-1, True), (0, False), (30, False)])
+def test_allowed_statuses_offer_expired_only_after_end_date(days: int, offers_expired: bool) -> None:
+    allowed = allowed_statuses(TODAY + timedelta(days=days), TODAY)
+    assert (ContractStatus.EXPIRED in allowed) is offers_expired
+    assert allowed[:4] == (
+        ContractStatus.NEW,
+        ContractStatus.IN_PROGRESS,
+        ContractStatus.ACTIVE,
+        ContractStatus.TERMINATED,
+    )
+
+
+def test_combining_criteria_intersects_stored_statuses() -> None:
+    combined = combine_criteria(EXPIRY_TRACKED, status_filter(ContractStatus.NEW))
+    assert combined is not None
+    assert combined.stored == (LifecycleStatus.NEW,)
+    assert combined.expired is False
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        (ContractStatus.TERMINATED, ContractStatus.NEW),  # no stored status in common
+        (ContractStatus.EXPIRED, ContractStatus.ACTIVE),  # expired=True vs expired=False
+    ],
+)
+def test_contradictory_criteria_match_nothing(a: ContractStatus, b: ContractStatus) -> None:
+    assert combine_criteria(status_filter(a), status_filter(b)) is None

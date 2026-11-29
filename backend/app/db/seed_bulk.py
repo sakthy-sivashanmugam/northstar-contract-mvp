@@ -106,6 +106,9 @@ def seed_bulk(session: Session, today: date | None = None) -> int:
         contract.lifecycle_status = status_rng.choices(
             (LifecycleStatus.NEW, LifecycleStatus.IN_PROGRESS, LifecycleStatus.ACTIVE), weights=(15, 20, 65)
         )[0]
+        if n % 40 == 0:  # a few Terminated samples: NS-CON-2040, 2080, 2120, 2160, 2200
+            contract.lifecycle_status = LifecycleStatus.TERMINATED
+        contract.status_changed_on = None
 
     session.flush()
     return BULK_COUNT

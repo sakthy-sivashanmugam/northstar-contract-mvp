@@ -6,6 +6,7 @@ alert job in a later stage.
 
 Eligibility for EXPIRY_90_DAY (given `today`):
     today <= end_date <= today + 90 days
+    AND the contract is not Terminated (terminated contracts are not tracked for expiry)
     AND no existing alert_logs row for (contract, EXPIRY_90_DAY) with status SENT.
 
 A PENDING or FAILED alert row does not block eligibility: per the settled
@@ -20,7 +21,7 @@ from datetime import date, timedelta
 from sqlalchemy import and_, exists, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import AlertLog, AlertStatus, AlertType, Contract, User
+from app.models import AlertLog, AlertStatus, AlertType, Contract, LifecycleStatus, User
 from app.services.expiry import EXPIRY_WINDOW_DAYS, days_until_expiry
 
 
@@ -65,6 +66,7 @@ def find_90_day_alert_candidates(
         .where(
             Contract.end_date >= today,
             Contract.end_date <= today + timedelta(days=EXPIRY_WINDOW_DAYS),
+            Contract.lifecycle_status != LifecycleStatus.TERMINATED,
             ~already_sent,
         )
         .options(selectinload(Contract.procurement_owner))

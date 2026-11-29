@@ -207,3 +207,133 @@ def test_new_contract_starts_as_new(client: TestClient, auth: dict[str, str], se
     response = client.post(CONTRACTS, json=payload, headers=auth)
     assert response.status_code == 201
     assert response.json()["status"] == "NEW"
+
+
+# --- Expiry tabs, summary and terminated contracts ------------------------------
+
+SUMMARY = "/api/v1/contracts/expiry-summary"
+
+
+def _set_stored(session: Session, contract_id: str, status: LifecycleStatus, changed_on=None) -> None:
+    contract = session.scalar(select(Contract).where(Contract.contract_id == contract_id))
+    assert contract is not None
+    contract.lifecycle_status = status
+    contract.status_changed_on = changed_on
+    session.flush()
+
+
+def test_terminated_contract_leaves_expiry_tabs_summary_and_bucket(
+    client: TestClient, auth: dict[str, str], session: Session
+) -> None:
+    _set_stored(session, "NS-CON-1004", LifecycleStatus.TERMINATED)  # ends +12d (0-30 bucket)
+    _set_stored(session, "NS-CON-1001", LifecycleStatus.TERMINATED)  # ends +240d (over 90)
+
+    assert "NS-CON-1004" not in _ids(client.get(CONTRACTS, params={"bucket": "0_30"}, headers=auth).json())
+    assert "NS-CON-1001" not in _ids(client.get(CONTRACTS, params={"status": "ACTIVE"}, headers=auth).json())
+    item = next(i for i in client.get(CONTRACTS, headers=auth).json()["items"] if i["contract_id"] == "NS-CON-1004")
+    assert item["expiry_bucket"] is None
+    summary = client.get(SUMMARY, headers=auth).json()
+    assert summary["expiring_0_30"] == 0
+    assert summary["active"] == 3
+    assert summary["total"] == 10
+
+
+def test_expired_tab_matches_expired_status(client: TestClient, auth: dict[str, str], session: Session) -> None:
+    from tests.conftest import API_TODAY
+
+    # 1008 ended -20d. A user set it Active after the end date, so it no longer shows as Expired.
+    _set_stored(session, "NS-CON-1008", LifecycleStatus.ACTIVE, changed_on=API_TODAY)
+    assert _ids(client.get(CONTRACTS, params={"status": "EXPIRED"}, headers=auth).json()) == []
+    assert client.get(SUMMARY, headers=auth).json()["expired"] == 0
+
+    _set_stored(session, "NS-CON-1008", LifecycleStatus.ACTIVE, changed_on=None)
+    assert _ids(client.get(CONTRACTS, params={"status": "EXPIRED"}, headers=auth).json()) == ["NS-CON-1008"]
+    assert client.get(SUMMARY, headers=auth).json()["expired"] == 1
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"status": "EXPIRED", "contract_status": "ACTIVE"},
+        {"bucket": "0_30", "contract_status": "TERMINATED"},
+    ],
+)
+def test_contradictory_filters_return_nothing(
+    client: TestClient, auth: dict[str, str], params: dict[str, str]
+) -> None:
+    body = client.get(CONTRACTS, params=params, headers=auth).json()
+    assert body["items"] == []
+    assert body["total"] == 0
+
+
+def test_detail_lists_allowed_statuses(client: TestClient, auth: dict[str, str], session: Session) -> None:
+    running = client.get(f"{CONTRACTS}/{_pk(session, 'NS-CON-1001')}", headers=auth).json()
+    assert running["allowed_statuses"] == ["NEW", "IN_PROGRESS", "ACTIVE", "TERMINATED"]
+    ended = client.get(f"{CONTRACTS}/{_pk(session, 'NS-CON-1008')}", headers=auth).json()
+    assert ended["allowed_statuses"] == ["NEW", "IN_PROGRESS", "ACTIVE", "TERMINATED", "EXPIRED"]
+
+
+# --- Create validation -----------------------------------------------------------
+
+
+def _create_payload(session: Session, **overrides: object) -> dict[str, object]:
+    supplier = session.scalar(select(Supplier).where(Supplier.name == "Harbourline Logistics"))
+    assert supplier is not None
+    payload: dict[str, object] = {
+        "title": "Validation check",
+        "category": "Logistics",
+        "supplier_id": supplier.id,
+        "start_date": "2027-04-01",
+        "end_date": "2028-04-01",
+        "currency": "EUR",
+        "notice_period_days": 30,
+    }
+    payload.update(overrides)
+    return payload
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"supplier_id": 999999}, "Supplier not found"),
+        ({"procurement_owner_id": 999999}, "Procurement owner not found"),
+        ({"business_owner_id": 999999}, "Business owner not found"),
+    ],
+)
+def test_create_rejects_unknown_references(
+    client: TestClient, auth: dict[str, str], session: Session, overrides: dict[str, object], message: str
+) -> None:
+    response = client.post(CONTRACTS, json=_create_payload(session, **overrides), headers=auth)
+    assert response.status_code == 422
+    assert response.json()["detail"] == message
+
+
+def test_create_rejects_business_owner_with_wrong_role(
+    client: TestClient, auth: dict[str, str], session: Session
+) -> None:
+    from app.models import User, UserRole
+
+    procurement_user = session.scalar(select(User).where(User.role == UserRole.PROCUREMENT_USER))
+    assert procurement_user is not None
+    response = client.post(
+        CONTRACTS, json=_create_payload(session, business_owner_id=procurement_user.id), headers=auth
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Business owner must be a business owner"
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"end_date": "2027-03-31"},  # before start_date
+        {"title": "   "},
+        {"category": ""},
+        {"currency": "gbp"},
+        {"notice_period_days": -1},
+        {"contract_value": "-5"},
+    ],
+)
+def test_create_rejects_invalid_fields(
+    client: TestClient, auth: dict[str, str], session: Session, overrides: dict[str, object]
+) -> None:
+    assert client.post(CONTRACTS, json=_create_payload(session, **overrides), headers=auth).status_code == 422

@@ -83,6 +83,22 @@ def _make_contract(
     return contract
 
 
+def test_terminated_contracts_get_no_alert(session: Session) -> None:
+    from app.models import LifecycleStatus
+    from app.services.alerts import find_90_day_alert_candidates
+
+    supplier = Supplier(name="TEST Terminated Supplier")
+    session.add(supplier)
+    running = _make_contract(session, "TEST-RUNNING", 45, supplier, None)
+    terminated = _make_contract(session, "TEST-TERMINATED", 45, supplier, None)
+    terminated.lifecycle_status = LifecycleStatus.TERMINATED
+    session.flush()
+
+    ids = {c.contract.contract_id for c in find_90_day_alert_candidates(session, TODAY, "shared@northstar.example")}
+    assert running.contract_id in ids
+    assert terminated.contract_id not in ids
+
+
 def test_find_candidates(session: Session) -> None:
     supplier = Supplier(name="TEST Alert Supplier")
     owner = User(email="test.owner@northstar.example", full_name="Test Owner", role=UserRole.PROCUREMENT_USER)

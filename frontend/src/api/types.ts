@@ -77,6 +77,8 @@ export interface ContractDetail extends ContractListItem {
   renewal_type: RenewalType;
   notice_period_days: number;
   notice_period_warning: string | null;
+  /** Statuses the user may choose today (Expired only once the end date has passed). */
+  allowed_statuses: ContractStatus[];
   alert_history: AlertHistoryItem[];
   created_at: string;
   updated_at: string;

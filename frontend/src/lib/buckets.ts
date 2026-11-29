@@ -42,7 +42,9 @@ export function tabById(id: TabId): TabDef {
 }
 
 /** Tone and label for a contract, from the backend-derived status and bucket. */
-export function contractTone(c: Pick<ContractListItem, "expiry_status" | "expiry_bucket">): Tone {
+/** Row-edge / expiry-block tone. Terminated contracts are not tracked for expiry, so they take their status tone. */
+export function contractTone(c: Pick<ContractListItem, "status" | "expiry_status" | "expiry_bucket">): Tone {
+  if (c.status === "TERMINATED") return statusTone(c);
   if (c.expiry_status === "EXPIRED") return "slate";
   if (c.expiry_status === "ACTIVE") return "green";
   if (c.expiry_bucket === "0_30") return "red";
@@ -50,7 +52,10 @@ export function contractTone(c: Pick<ContractListItem, "expiry_status" | "expiry
   return "ochre";
 }
 
-/** Contract statuses in lifecycle order. Expired is derived from the end date and never set by users. */
+/**
+ * Contract statuses in display order. Labels and tones only: which status applies, and which a user
+ * may choose (ContractDetail.allowed_statuses), is decided by the backend.
+ */
 export const CONTRACT_STATUSES: readonly { value: ContractStatus; label: string; tone: Tone }[] = [
   { value: "NEW", label: "New", tone: "blue" },
   { value: "IN_PROGRESS", label: "In-progress", tone: "violet" },
@@ -72,11 +77,10 @@ export function statusTone(c: Pick<ContractListItem, "status">): Tone {
   return statusDef(c.status).tone;
 }
 
-/** The expiry-window notification for an expiring contract, or null when none applies. */
+/** The expiry-window notification, shown whenever the backend assigns an expiry bucket. */
 export function expiryNotice(
   c: Pick<ContractListItem, "status" | "expiry_status" | "expiry_bucket">,
 ): { label: string; tone: Tone } | null {
-  // A terminated contract is not heading for expiry, so no notification.
-  if (c.status === "TERMINATED" || c.expiry_status !== "EXPIRING_SOON" || !c.expiry_bucket) return null;
+  if (!c.expiry_bucket) return null;
   return { label: `Expires in ${c.expiry_bucket.replace("_", "–")} days`, tone: contractTone(c) };
 }

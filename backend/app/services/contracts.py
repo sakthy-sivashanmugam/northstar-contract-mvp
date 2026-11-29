@@ -23,7 +23,18 @@ from app.schemas.contracts import (
     SupplierRef,
     UserRef,
 )
-from app.services.contract_status import ContractStatus, can_set_expired, contract_status, status_filter
+from app.services.contract_status import (
+    EXPIRY_TRACKED,
+    MATCH_ALL,
+    ContractStatus,
+    StatusCriteria,
+    allowed_statuses,
+    can_set_expired,
+    combine_criteria,
+    contract_status,
+    status_filter,
+    tracks_expiry,
+)
 from app.services.expiry import (
     ExpiryBucket,
     ExpiryStatus,
@@ -63,6 +74,10 @@ class InvalidStatusChange(Exception):
 STATUS_CHANGED_EVENT = "contract_status_changed"
 
 
+def _shown_status(contract: Contract, today: date) -> ContractStatus:
+    return contract_status(contract.lifecycle_status, contract.end_date, today, contract.status_changed_on)
+
+
 def _list_item_fields(contract: Contract, today: date) -> dict[str, object]:
     return {
         "id": contract.id,
@@ -73,11 +88,12 @@ def _list_item_fields(contract: Contract, today: date) -> dict[str, object]:
         "start_date": contract.start_date,
         "end_date": contract.end_date,
         "days_remaining": days_until_expiry(contract.end_date, today),
-        "status": contract_status(
-            contract.lifecycle_status, contract.end_date, today, contract.status_changed_on
-        ),
+        "status": _shown_status(contract, today),
         "expiry_status": expiry_status(contract.end_date, today),
-        "expiry_bucket": expiry_bucket(contract.end_date, today),
+        # Terminated contracts are not heading for expiry, so they have no bucket.
+        "expiry_bucket": (
+            expiry_bucket(contract.end_date, today) if tracks_expiry(contract.lifecycle_status) else None
+        ),
         "procurement_owner": (
             UserRef.model_validate(contract.procurement_owner) if contract.procurement_owner else None
         ),
@@ -85,31 +101,42 @@ def _list_item_fields(contract: Contract, today: date) -> dict[str, object]:
     }
 
 
-def list_contracts(session: Session, params: ContractListParams, today: date) -> ContractListResponse:
+def _list_query(params: ContractListParams, today: date) -> repo.ContractQuery | None:
+    """Translate list filters into a repository query; None when the filters contradict each other."""
     end_ranges: list[tuple[date | None, date | None]] = []
-    if params.status is not None:
+    criteria: StatusCriteria | None = MATCH_ALL
+    if params.status is ExpiryStatus.EXPIRED:
+        # The Expired tab lists exactly the contracts shown as Expired.
+        criteria = combine_criteria(criteria, status_filter(ContractStatus.EXPIRED))
+    elif params.status is not None:
         end_ranges.append(end_date_range_for_status(params.status, today))
+        criteria = combine_criteria(criteria, EXPIRY_TRACKED)
     if params.bucket is not None:
         end_ranges.append(end_date_range_for_bucket(params.bucket, today))
+        criteria = criteria and combine_criteria(criteria, EXPIRY_TRACKED)
+    if params.contract_status is not None:
+        criteria = criteria and combine_criteria(criteria, status_filter(params.contract_status))
+    if criteria is None:
+        return None
     if params.end_date_from or params.end_date_to:
         end_ranges.append((params.end_date_from, params.end_date_to))
-    stored_statuses: tuple[LifecycleStatus, ...] | None = None
-    expired: bool | None = None
-    if params.contract_status is not None:
-        criteria = status_filter(params.contract_status)
-        stored_statuses, expired = criteria.stored, criteria.expired
-
-    query = repo.ContractQuery(
+    return repo.ContractQuery(
         search=params.search,
         category=params.category,
         procurement_owner_id=params.procurement_owner_id,
-        lifecycle_statuses=stored_statuses,
-        expired=expired,
+        lifecycle_statuses=None if criteria.stored == MATCH_ALL.stored else criteria.stored,
+        expired=criteria.expired,
         as_of=today,
         start_date_from=params.start_date_from,
         start_date_to=params.start_date_to,
         end_date_ranges=end_ranges,
     )
+
+
+def list_contracts(session: Session, params: ContractListParams, today: date) -> ContractListResponse:
+    query = _list_query(params, today)
+    if query is None:
+        return ContractListResponse(items=[], total=0, page=params.page, page_size=params.page_size)
     rows, total = repo.list_contracts(
         session, query, offset=(params.page - 1) * params.page_size, limit=params.page_size
     )
@@ -134,10 +161,25 @@ def get_contract_detail(session: Session, contract_pk: int, today: date) -> Cont
         renewal_type=contract.renewal_type,
         notice_period_days=contract.notice_period_days,
         notice_period_warning=notice_period_warning(contract.notice_period_days),
+        allowed_statuses=list(allowed_statuses(contract.end_date, today)),
         alert_history=[AlertHistoryItem.model_validate(a) for a in history],
         created_at=contract.created_at,
         updated_at=contract.updated_at,
     )
+
+
+def _resolve_owner(
+    session: Session, user_id: int | None, role: UserRole, label: str, role_label: str
+) -> User | None:
+    """The optional owner for `user_id`, checked to exist and to hold `role`."""
+    if user_id is None:
+        return None
+    user = repo.get_user(session, user_id)
+    if user is None:
+        raise ContractReferenceNotFound(f"{label} not found")
+    if user.role != role:
+        raise ContractReferenceNotFound(f"{label} must be {role_label}")
+    return user
 
 
 def create_contract(session: Session, data: ContractCreate, today: date) -> ContractDetail:
@@ -146,20 +188,12 @@ def create_contract(session: Session, data: ContractCreate, today: date) -> Cont
     supplier = repo.get_supplier(session, data.supplier_id)
     if supplier is None:
         raise ContractReferenceNotFound("Supplier not found")
-    procurement_owner = (
-        repo.get_user(session, data.procurement_owner_id) if data.procurement_owner_id is not None else None
+    procurement_owner = _resolve_owner(
+        session, data.procurement_owner_id, UserRole.PROCUREMENT_USER, "Procurement owner", "a procurement user"
     )
-    if data.procurement_owner_id is not None and procurement_owner is None:
-        raise ContractReferenceNotFound("Procurement owner not found")
-    if procurement_owner and procurement_owner.role != UserRole.PROCUREMENT_USER:
-        raise ContractReferenceNotFound("Procurement owner must be a procurement user")
-    business_owner = (
-        repo.get_user(session, data.business_owner_id) if data.business_owner_id is not None else None
+    business_owner = _resolve_owner(
+        session, data.business_owner_id, UserRole.BUSINESS_OWNER, "Business owner", "a business owner"
     )
-    if data.business_owner_id is not None and business_owner is None:
-        raise ContractReferenceNotFound("Business owner not found")
-    if business_owner and business_owner.role != UserRole.BUSINESS_OWNER:
-        raise ContractReferenceNotFound("Business owner must be a business owner")
 
     contract = repo.add_contract(
         session,
@@ -198,7 +232,7 @@ def update_contract_status(
     contract = repo.get_contract_with_details(session, contract_pk)
     if contract is None:
         return None
-    shown = contract_status(contract.lifecycle_status, contract.end_date, today, contract.status_changed_on)
+    shown = _shown_status(contract, today)
     if data.status is ContractStatus.EXPIRED and not can_set_expired(contract.end_date, today):
         raise InvalidStatusChange("Expired can only be set after the contract's end date")
     if data.status is shown:
@@ -226,22 +260,22 @@ def update_contract_status(
 
 
 def expiry_summary(session: Session, today: date) -> ExpirySummary:
-    """Aggregate expiry counts in SQL using ranges from the expiry service."""
-    ranges = {
-        "expiring_0_30": end_date_range_for_bucket(ExpiryBucket.DAYS_0_30, today),
-        "expiring_31_60": end_date_range_for_bucket(ExpiryBucket.DAYS_31_60, today),
-        "expiring_61_90": end_date_range_for_bucket(ExpiryBucket.DAYS_61_90, today),
-        "expired": end_date_range_for_status(ExpiryStatus.EXPIRED, today),
-        "active": end_date_range_for_status(ExpiryStatus.ACTIVE, today),
-        "total": (None, None),
-    }
-    counts = repo.count_contracts_by_date_ranges(session, ranges)
-    return ExpirySummary(
-        expiring_0_30=counts["expiring_0_30"],
-        expiring_31_60=counts["expiring_31_60"],
-        expiring_61_90=counts["expiring_61_90"],
-        expired=counts["expired"],
-        active=counts["active"],
-        total=counts["total"],
-        as_of=today,
+    """Counts behind the tabs, using the same rules as the list filters (one SQL round trip)."""
+
+    def tab(status: ExpiryStatus | None = None, bucket: ExpiryBucket | None = None) -> repo.ContractQuery:
+        query = _list_query(ContractListParams(status=status, bucket=bucket), today)
+        assert query is not None  # a single tab filter never contradicts itself
+        return query
+
+    counts = repo.count_contracts(
+        session,
+        {
+            "expiring_0_30": tab(bucket=ExpiryBucket.DAYS_0_30),
+            "expiring_31_60": tab(bucket=ExpiryBucket.DAYS_31_60),
+            "expiring_61_90": tab(bucket=ExpiryBucket.DAYS_61_90),
+            "expired": tab(status=ExpiryStatus.EXPIRED),
+            "active": tab(status=ExpiryStatus.ACTIVE),
+            "total": tab(),
+        },
     )
+    return ExpirySummary(**counts, as_of=today)
