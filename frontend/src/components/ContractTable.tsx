@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import type { ContractListItem } from "../api/types";
 import { contractTone, expiryNotice } from "../lib/buckets";
 import { formatDate, formatDays } from "../lib/format";
-import { AttentionCell } from "./AttentionCell";
+import { AttentionFlag } from "./AttentionFlag";
 import { ExpiryNotice } from "./ExpiryNotice";
 import { ArrowUpIcon } from "./icons";
 import { StatusPill } from "./StatusPill";
@@ -47,9 +47,6 @@ export function ContractTable({ items, selectedId, queryString, busy, onOpen }: 
           </th>
           <th scope="col">Status</th>
           <th scope="col">Expiry notification</th>
-          <th scope="col" className="col-attention">
-            Attention
-          </th>
         </tr>
       </thead>
       <tbody>
@@ -64,14 +61,17 @@ export function ContractTable({ items, selectedId, queryString, busy, onOpen }: 
             >
               <td className="col-edge" aria-hidden="true" />
               <td className="col-contract" data-label="Contract">
-                <Link
-                  to={`/contracts/${c.id}${suffix}`}
-                  className="contract-link"
-                  data-contract-id={c.id}
-                  aria-current={selected ? "true" : undefined}
-                >
-                  {c.contract_id}
-                </Link>
+                <div className="contract-id-line">
+                  <AttentionFlag contract={c} />
+                  <Link
+                    to={`/contracts/${c.id}${suffix}`}
+                    className="contract-link"
+                    data-contract-id={c.id}
+                    aria-current={selected ? "true" : undefined}
+                  >
+                    {c.contract_id}
+                  </Link>
+                </div>
                 <span className="contract-title" title={c.title}>
                   {c.title}
                 </span>
@@ -102,12 +102,6 @@ export function ContractTable({ items, selectedId, queryString, busy, onOpen }: 
                 className={expiryNotice(c) ? undefined : "col-notice--none"}
               >
                 <ExpiryNotice contract={c} />
-              </td>
-              <td
-                data-label="Attention"
-                className={`col-attention${c.procurement_owner && !c.has_notice_period_warning ? " col-attention--none" : ""}`}
-              >
-                <AttentionCell contract={c} />
               </td>
             </tr>
           );

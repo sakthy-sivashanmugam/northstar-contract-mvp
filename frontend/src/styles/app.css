@@ -184,20 +184,29 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .status-editor__msg { min-height: 1.2em; font-size: var(--text-sm); color: var(--green-ink); }
 .status-editor__msg--error { color: var(--red-ink); font-weight: 600; }
 .status-editor__note { font-size: var(--text-sm); }
-.contracts .col-attention { width: 1%; }
-.contracts .col-attention .attention { min-width: 160px; }
-.attention { list-style: none; padding: 0; display: grid; gap: 2px; }
-.attention li { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs); font-weight: 600; color: var(--orange-ink); white-space: nowrap; }
-.attention__icon { width: 14px; height: 14px; flex: none; color: var(--orange-solid); }
+.contract-id-line { display: flex; align-items: center; gap: 6px; }
+.attention-flag {
+  display: inline-grid; place-items: center; flex: none;
+  width: 18px; height: 18px; padding: 0; margin-left: -2px;
+  border: 0; border-radius: 3px; background: transparent; color: var(--orange-solid); cursor: help;
+}
+.attention-flag:hover { background: var(--orange-tint); }
+.attention-flag--empty { cursor: default; }
+.attention-flag__icon { width: 14px; height: 14px; }
+.attention-tip {
+  position: fixed; z-index: 30; max-width: 280px;
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--rule); border-radius: var(--radius);
+  background: var(--surface); box-shadow: 0 6px 20px rgba(31, 37, 43, 0.16);
+  font-size: var(--text-xs); color: var(--orange-ink); pointer-events: none;
+}
+.attention-tip__title { display: block; margin-bottom: 2px; color: var(--muted); font-weight: 600; }
+.attention-tip ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-weight: 600; }
 
 /* Narrower main column (panel open, or mid-size screens): let the long cells wrap. */
-.workspace--panel .attention li { white-space: normal; align-items: flex-start; }
-.workspace--panel .attention__icon { margin-top: 1px; }
 .workspace--panel .contract-title { max-width: 150px; }
 .workspace--panel .col-supplier .truncate { max-width: 150px; white-space: normal; text-wrap: pretty; }
 .workspace--panel .contracts td:not(.col-edge), .workspace--panel .contracts th:not(.col-edge) { padding-left: 10px; padding-right: 10px; }
 @media (max-width: 1280px) {
-  .attention li { white-space: normal; align-items: flex-start; }
   .contract-title { max-width: 200px; }
   .col-supplier .truncate { max-width: 170px; white-space: normal; text-wrap: pretty; }
 }
@@ -328,15 +337,12 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
   .contracts td::before { content: attr(data-label); color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
   .contracts td.col-contract { display: block; padding-bottom: var(--space-2); }
   .contracts td.col-contract::before, .contracts td.col-edge::before { content: none; }
-  .contracts td.col-attention--none, .contracts td.col-notice--none { display: none; }
+  .contracts td.col-notice--none { display: none; }
   /* Stacked records: tint the whole record, never its cells (avoids a box inside the card). */
   .row td:not(.col-edge), .row:hover td:not(.col-edge), .row.is-selected td:not(.col-edge) { background: transparent; }
   .row.is-selected { background: var(--surface-selected); }
-  .contracts .col-attention { width: auto; }
-  .contracts .col-attention .attention { min-width: 0; }
   .contracts tbody .col-edge { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; padding: 0; }
   .contract-title, .col-supplier .truncate { max-width: 100%; }
-  .attention li { white-space: normal; }
   .facts { grid-template-columns: 1fr; gap: 0; }
   .facts dd { margin-bottom: var(--space-2); }
 }

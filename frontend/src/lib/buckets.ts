@@ -55,7 +55,7 @@ export const CONTRACT_STATUSES: readonly { value: ContractStatus; label: string;
   { value: "NEW", label: "New", tone: "blue" },
   { value: "IN_PROGRESS", label: "In-progress", tone: "violet" },
   { value: "ACTIVE", label: "Active", tone: "green" },
-  { value: "TERMINATED", label: "Terminated", tone: "neutral" },
+  { value: "TERMINATED", label: "Terminated", tone: "red" },
   { value: "EXPIRED", label: "Expired", tone: "slate" },
 ];
 
