@@ -15,6 +15,8 @@ if TYPE_CHECKING:
 # setdefault: a value already exported in the environment wins.
 os.environ.setdefault("JWT_SECRET_KEY", "test-only-jwt-secret-key-not-for-real-use-0123456789")
 os.environ.setdefault("BCRYPT_ROUNDS", "4")  # fast hashing in tests
+# Never let the API's background scheduler write alerts to the dev database during tests.
+os.environ["ALERT_SCHEDULER_ENABLED"] = "false"
 
 API_TODAY = date(2027, 3, 15)
 TEST_PASSWORD = "Test-Password-123"

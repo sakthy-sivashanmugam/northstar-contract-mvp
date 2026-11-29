@@ -24,6 +24,11 @@ if TYPE_CHECKING:
     from app.models.contract import Contract
 
 
+# Name of the "one alert per contract and type" constraint. The alert job uses it
+# to recognise a conflict with a concurrent run; it must match the database.
+ALERT_ONCE_CONSTRAINT = "uq_alert_logs_contract_alert_type"
+
+
 class AlertType(StrEnum):
     EXPIRY_90_DAY = "EXPIRY_90_DAY"
 
@@ -37,7 +42,7 @@ class AlertStatus(StrEnum):
 class AlertLog(TimestampMixin, Base):
     __tablename__ = "alert_logs"
     __table_args__ = (
-        UniqueConstraint("contract_db_id", "alert_type", name="uq_alert_logs_contract_alert_type"),
+        UniqueConstraint("contract_db_id", "alert_type", name=ALERT_ONCE_CONSTRAINT),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

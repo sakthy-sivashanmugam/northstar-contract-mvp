@@ -10,6 +10,9 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Captured sandbox emails (local development output)
+email_sandbox/
+
 # Node
 node_modules/
 dist/
