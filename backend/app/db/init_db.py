@@ -13,16 +13,18 @@ from sqlalchemy import Engine, text
 from app.db.base import Base
 from app.db.session import engine
 import app.models  # noqa: F401  # registers all models on Base.metadata
-from app.models import LifecycleStatus
 
-_LIFECYCLE_VALUES = ", ".join(f"'{s.value}'" for s in LifecycleStatus)
+# Fixed DDL literals (no string building). Must list every LifecycleStatus value;
+# tests/test_init_db.py enforces this.
+LIFECYCLE_CHECK = "CHECK (lifecycle_status IN ('NEW', 'IN_PROGRESS', 'ACTIVE', 'TERMINATED'))"
 
 _ADDITIVE_UPGRADES = (
     # Stage 3: login credentials for seeded users.
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255)",
     # User-maintained contract status; existing rows start as NEW.
     "ALTER TABLE contracts ADD COLUMN IF NOT EXISTS lifecycle_status VARCHAR(32) NOT NULL DEFAULT 'NEW' "
-    f"CONSTRAINT ck_contracts_lifecycle_status CHECK (lifecycle_status IN ({_LIFECYCLE_VALUES}))",
+    "CONSTRAINT ck_contracts_lifecycle_status "
+    "CHECK (lifecycle_status IN ('NEW', 'IN_PROGRESS', 'ACTIVE', 'TERMINATED'))",
     "CREATE INDEX IF NOT EXISTS ix_contracts_lifecycle_status ON contracts (lifecycle_status)",
     # A status set after the end date overrides the automatic Expired.
     "ALTER TABLE contracts ADD COLUMN IF NOT EXISTS status_changed_on DATE",
@@ -31,7 +33,8 @@ _ADDITIVE_UPGRADES = (
     "IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_contracts_lifecycle_status' "
     "AND pg_get_constraintdef(oid) LIKE '%TERMINATED%') THEN "
     "ALTER TABLE contracts DROP CONSTRAINT IF EXISTS ck_contracts_lifecycle_status; "
-    f"ALTER TABLE contracts ADD CONSTRAINT ck_contracts_lifecycle_status CHECK (lifecycle_status IN ({_LIFECYCLE_VALUES})); "
+    "ALTER TABLE contracts ADD CONSTRAINT ck_contracts_lifecycle_status "
+    "CHECK (lifecycle_status IN ('NEW', 'IN_PROGRESS', 'ACTIVE', 'TERMINATED')); "
     "END IF; END $$",
 )
 
